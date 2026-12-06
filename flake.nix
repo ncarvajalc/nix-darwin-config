@@ -58,10 +58,12 @@
               "openjdk@11"
               "tokei"
               "corkscrew"
+              "awscli"
             ];
             casks = [
               # Desktop Apps
               "arc"
+              "zen"
               "anydesk"
               "logi-options+"
               "chatgpt"
@@ -95,15 +97,15 @@
               "karabiner-elements"
               "ghostty"
             ];
-            masApps = {
-              "WhatsApp" = 310633997;
-              "Microsoft Excel" = 462058435;
-              "Microsoft PowerPoint" = 462062816;
-              "Microsoft Word" = 462054704;
-              "Microsoft Outlook" = 985367838;
-              "Hidden Bar" = 1452453066;
-              "Remote Desktop" = 1295203466;
-            };
+            # masApps = {
+            #   "WhatsApp" = 310633997;
+            #   "Microsoft Excel" = 462058435;
+            #   "Microsoft PowerPoint" = 462062816;
+            #   "Microsoft Word" = 462054704;
+            #   "Microsoft Outlook" = 985367838;
+            #   "Hidden Bar" = 1452453066;
+            #   "Remote Desktop" = 1295203466;
+            # };
             onActivation.cleanup = "zap";
             onActivation.autoUpdate = true;
             onActivation.upgrade = true;
@@ -120,6 +122,7 @@
               persistent-apps = [
                 "/Applications/Microsoft Outlook.app"
                 "/Applications/Arc.app"
+                "/Applications/Zen.app"
                 "/Applications/Visual Studio Code.app"
                 "/Applications/Obsidian.app"
                 "/Applications/Ghostty.app"
