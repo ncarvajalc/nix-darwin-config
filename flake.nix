@@ -81,7 +81,7 @@
               "microsoft-azure-storage-explorer"
               "firefox"
               "spyder"
-              "claude-code"
+              "claude-code@latest"
               "codex"
               # Fonts
               "font-montserrat"
@@ -369,7 +369,7 @@
       # sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
       # After that, you can use the shorter command:
       # $ sudo darwin-rebuild switch --flake .
-      darwinConfigurations."Mac-mini-de-Nicolas" = nix-darwin.lib.darwinSystem {
+      darwinConfigurations."MBP-Nico" = nix-darwin.lib.darwinSystem {
         modules = [
           configuration
           nix-homebrew.darwinModules.nix-homebrew
