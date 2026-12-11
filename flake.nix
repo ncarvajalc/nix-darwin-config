@@ -23,13 +23,17 @@
       nix-vscode-extensions,
     }:
     let
-      user = "nicolascarvajal"; # Change this to your username
       email = "n.carvajalc@uniandes.edu.co"; # Change this to your email
       name = "Nicolás Carvajal"; # Change this to your name
-      home = "/Users/${user}"; # Change this to your home directory
 
+      # `user` comes from specialArgs in mkDarwin
       configuration =
-        { pkgs, config, ... }:
+        {
+          pkgs,
+          config,
+          user,
+          ...
+        }:
         {
           # List packages installed in system profile. To search by name, run:
           # $ nix-env -qaP | grep wget
@@ -129,7 +133,7 @@
                 "/Applications/WhatsApp.app"
               ];
               persistent-others = [
-                "${home}/Downloads"
+                "/Users/${user}/Downloads"
               ];
             };
             finder = {
@@ -163,7 +167,7 @@
               ShutDownDisabledWhileLoggedIn = true;
             };
             screencapture = {
-              location = "${home}/Desktop";
+              location = "/Users/${user}/Desktop";
               type = "png";
             };
           };
@@ -249,7 +253,7 @@
             dotDir = config.home.homeDirectory;
 
             history = {
-              path = "${home}/.zsh_history";
+              path = "${config.home.homeDirectory}/.zsh_history";
               size = 100000;
               save = 100000;
               extended = true;
@@ -362,40 +366,50 @@
           };
 
         };
+
+      mkDarwin =
+        user:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit user; };
+          modules = [
+            configuration
+            nix-homebrew.darwinModules.nix-homebrew
+            {
+              nix-homebrew = {
+                enable = true;
+                # For Apple Silicon
+                enableRosetta = true;
+                # User owner of homebrew packages
+                user = user;
+                autoMigrate = true;
+              };
+            }
+            home-manager.darwinModules.home-manager
+            {
+              users.users.${user} = {
+                home = "/Users/${user}";
+              };
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                users.${user} = homeconfig;
+                backupFileExtension = "old";
+              };
+            }
+          ];
+        };
     in
     {
       # Build darwin flake using:
       # When is the first time you set up nix-darwin on this machine, run:
       # sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
-      # After that, you can use the shorter command:
+      # After that, on any listed host (picked by `scutil --get LocalHostName`):
       # $ sudo darwin-rebuild switch --flake .
-      darwinConfigurations."MBP-Nico" = nix-darwin.lib.darwinSystem {
-        modules = [
-          configuration
-          nix-homebrew.darwinModules.nix-homebrew
-          {
-            nix-homebrew = {
-              enable = true;
-              # For Apple Silicon
-              enableRosetta = true;
-              # User owner of homebrew packages
-              user = user;
-              autoMigrate = true;
-            };
-          }
-          home-manager.darwinModules.home-manager
-          {
-            users.users.${user} = {
-              home = home;
-            };
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              users.${user} = homeconfig;
-              backupFileExtension = "old";
-            };
-          }
-        ];
+      # New Mac? Add a line: "<LocalHostName>" = mkDarwin "<username>";
+      darwinConfigurations = {
+        "Mac-mini-VAE" = mkDarwin "nicolascarvajalchaves";
+        "MBP-Nico" = mkDarwin "nicolascarvajal";
+        "Mac-mini-de-Nicolas" = mkDarwin "nicolascarvajal";
       };
     };
 }
